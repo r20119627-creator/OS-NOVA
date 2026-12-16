@@ -1,31 +1,30 @@
 
-schema_version: 1
+name: build
 
-name: NOVA OS
-id: nova-os
-version: "0.1"
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - README.md
 
-base: debian
-desktop: kde
+  schedule:
+    - cron: "41 6 7 * *"
 
-apps:
-  - firefox
-  - vlc
+  workflow_dispatch:
 
-packages:
-  - wine
-  - wine64
-  - fonts-wine
-  - wine-binfmt
+permissions:
+  contents: read
+  packages: write
 
-settings:
-  language: de_DE
-  keyboard: de
-  timezone: Europe/Berlin
-  hostname: nova-os
-  autologin: true
+# Allow builds to finish instead of canceling older runs.
+concurrency:
+  group: nova-os-build-${{ github.ref }}
+  cancel-in-progress: false
 
-branding:
-  wallpaper: assets/wallpaper.png
-  logo: assets/logo.png
-  accent_color: "#168CFF"
+jobs:
+  build:
+    uses: Eric-Ness/linuxlive/.github/workflows/build.yml@v0.10.1
+    with:
+      spec: linuxlive.yaml
+      publish-image: true
